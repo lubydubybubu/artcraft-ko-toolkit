@@ -3,7 +3,7 @@
 # Usage: TOOLS=/abs/dir CRAFT_FONTS_DIR=/abs/craft-fonts ./build-windows.sh /path/to/app-repo pkg [pkg...]
 # e.g.  ./build-windows.sh ~/projects/filmcraft-ko filmcraft filmcraft-cli
 set -euo pipefail
-TOOLS=${TOOLS:?}; : "${CRAFT_FONTS_DIR:?pin craft-fonts to the ref in the app's release.yml}"
+TOOLS=${TOOLS:?}; : "${CRAFT_FONTS_DIR:?pin craft-fonts to the ref in the app release.yml}"
 REPO=$1; shift
 HERE=$(cd "$(dirname "$0")" && pwd)
 export ZIG=$TOOLS/zig/zig CARGO_HOME=$TOOLS/cargo RUSTUP_HOME=$TOOLS/rustup

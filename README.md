@@ -21,7 +21,8 @@ repository as a patch file; upstream ArtCraft source code is never copied here.
   instead of most of an hour on a small 2-vCPU VM.
 - `export-patch.py` export a working tree's changes (tracked + new files) as one patch against the
   upstream tag and prove it applies to a pristine checkout.
-- `publish.sh` gitleaks scan → commit → push to a private repo → verify remote SHA.
+- `publish.sh` gitleaks scan → check origin and branch → commit → push to a private repo → verify remote SHA.
+- `tests/run.sh` regression tests for these scripts (bash + git; gh and gitleaks are stubbed).
 
 ## Per-app workflow
 1. Clone the upstream release tag; reuse an upstream Korean PR if one exists (credit its author).
