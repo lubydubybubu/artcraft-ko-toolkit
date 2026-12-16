@@ -13,17 +13,17 @@ OWNER=$("$GH" api user --jq .login)
 # refuse to publish anywhere but $OWNER/$NAME from main, before anything is committed or pushed
 BRANCH=$(git symbolic-ref --short -q HEAD || true)
 [ "$BRANCH" = main ] || { echo "REFUSED: on branch '${BRANCH:-detached}', publish from main" >&2; exit 1; }
-if git remote get-url origin >/dev/null 2>&1; then
-  URLS=$(git config --get-all remote.origin.pushurl || git config --get remote.origin.url)
-  while read -r URL; do
-    case "${URL,,}" in
-      "https://github.com/${OWNER,,}/${NAME,,}"|"https://github.com/${OWNER,,}/${NAME,,}.git"|\
-      "git@github.com:${OWNER,,}/${NAME,,}"|"git@github.com:${OWNER,,}/${NAME,,}.git"|\
-      "ssh://git@github.com/${OWNER,,}/${NAME,,}"|"ssh://git@github.com/${OWNER,,}/${NAME,,}.git") ;;
-      *) echo "REFUSED: origin push URL is $URL, expected github.com/$OWNER/$NAME" >&2; exit 1 ;;
-    esac
-  done <<<"$URLS"
-fi
+git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/$OWNER/$NAME.git"
+# check every effective push destination (pushurl/url, after insteadOf rewrites): exactly one, and it is $OWNER/$NAME.
+# Never print the URL itself: it may carry credentials.
+URLS=$(git remote get-url --push --all origin) || { echo "REFUSED: cannot read origin push URL" >&2; exit 1; }
+[ "$(printf '%s\n' "$URLS" | wc -l)" -eq 1 ] || { echo "REFUSED: origin has several push URLs, expected only github.com/$OWNER/$NAME" >&2; exit 1; }
+case "${URLS,,}" in
+  "https://github.com/${OWNER,,}/${NAME,,}"|"https://github.com/${OWNER,,}/${NAME,,}.git"|\
+  "git@github.com:${OWNER,,}/${NAME,,}"|"git@github.com:${OWNER,,}/${NAME,,}.git"|\
+  "ssh://git@github.com/${OWNER,,}/${NAME,,}"|"ssh://git@github.com/${OWNER,,}/${NAME,,}.git") ;;
+  *) echo "REFUSED: origin push URL is not github.com/$OWNER/$NAME" >&2; exit 1 ;;
+esac
 git add -A
 if git diff --cached --quiet; then
   # nothing new to commit; still push if an earlier run committed but failed to publish
@@ -34,7 +34,6 @@ fi
 if ! "$GH" repo view "$OWNER/$NAME" >/dev/null 2>&1; then
   "$GH" repo create "$OWNER/$NAME" --private --description "Korean (ko) UI patch / tooling for storytold ArtCraft apps" >/dev/null
 fi
-git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/$OWNER/$NAME.git"
 "$GH" auth setup-git >/dev/null 2>&1 || true
 git push -q -u origin main
 LOCAL=$(git rev-parse HEAD); REMOTE=$("$GH" api "repos/$OWNER/$NAME/commits/main" --jq .sha)
