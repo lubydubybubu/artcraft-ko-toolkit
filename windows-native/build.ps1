@@ -6,5 +6,7 @@ $env:CARGO_PROFILE_RELEASE_LTO="false"; $env:CARGO_PROFILE_RELEASE_CODEGEN_UNITS
 $env:RUSTFLAGS="-C target-feature=+crt-static"
 Set-Location $Repo; $sw=[Diagnostics.Stopwatch]::StartNew()
 $a=@('build','--release','--locked'); foreach($p in ($Pkgs -split ',')){$a+='-p';$a+=$p}
-$p=Start-Process -FilePath cargo -ArgumentList $a -NoNewWindow -PassThru -RedirectStandardError $Log; try{$p.PriorityClass='BelowNormal'}catch{}; $p.WaitForExit()
-"exit=$($p.ExitCode) seconds=$([int]$sw.Elapsed.TotalSeconds)" | Out-File "$Log.done" -Encoding utf8; Get-Content "$Log.done"
+$p=Start-Process -FilePath cargo -ArgumentList $a -NoNewWindow -PassThru -RedirectStandardError $Log; $null=$p.Handle; try{$p.PriorityClass='BelowNormal'}catch{}; $p.WaitForExit()
+$code=$(if($null -eq $p.ExitCode){1}else{$p.ExitCode})
+"exit=$code seconds=$([int]$sw.Elapsed.TotalSeconds)" | Out-File "$Log.done" -Encoding utf8; Get-Content "$Log.done"
+exit $code
